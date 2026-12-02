@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Para Ariel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: relajado, cómplice, cero empalagoso. Un regalo que se gana jugando.
+   IDEA: una postal que se va "pasando a Brasil" con cada respuesta correcta.
+   PICTURE: escena de playa en SVG que arranca gris y termina con sol, Pan de Azúcar, palmeras y avioneta.
+   COLOUR and TYPE: océano profundo, turquesa, sol amarillo y arena; Unbounded + Instrument Sans.
+   LAYOUT: una sola pantalla: corazón → postal arriba + tarjeta de pregunta abajo → boarding pass. */
+:root{
+  box-sizing:border-box;color-scheme:light;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --deep:#08304A;--sea:#0E7C86;--turq:#2EC4B6;--sun:#FFC93C;--sand:#F4E3C1;--coral:#FF6B4A;--leaf:#1F8A4C;
+  --ink:#102A3A;--paper:#FFFDF7;
+  --display:'Unbounded','Arial Black',system-ui,sans-serif;
+  --body:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*,*::before,*::after{box-sizing:inherit;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--deep);color:#fff;font:1.05rem/1.5 var(--body);-webkit-tap-highlight-color:transparent;overflow-x:clip}
+body.locked{overflow:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.08;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+[hidden]{display:none!important}
+
+/* ---------- Intro: el corazón ---------- */
+.intro{position:fixed;inset:0;--p:0;overflow:hidden;z-index:10;transition:opacity .7s ease,transform .7s ease}
+.intro.leaving{opacity:0;transform:scale(1.05)}
+.sky-night,.sky-dawn{position:absolute;inset:0}
+.sky-night{background:radial-gradient(120% 80% at 50% 0%,#0E5470 0%,#08304A 60%,#041B2B 100%)}
+.sky-dawn{background:linear-gradient(180deg,#0E7C86 0%,#FF8A5B 62%,#FFC93C 100%);opacity:var(--p);transition:opacity .5s ease}
+.stars{position:absolute;inset:0;opacity:calc(1 - var(--p));transition:opacity .5s}
+.stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff}
+.isun{position:absolute;left:50%;bottom:-40vmin;width:72vmin;height:72vmin;border-radius:50%;
+  background:radial-gradient(circle,#FFF0B8 0%,#FFC93C 45%,rgba(255,201,60,0) 70%);
+  transform:translate(-50%,calc((1 - var(--p)) * 40vmin));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.intro-inner{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1.5rem}
+.pre{font-family:var(--display);font-weight:500;font-size:1rem;margin:0}
+.intro h1{font-family:var(--display);font-weight:900;font-size:clamp(4rem,24vw,8rem);line-height:.9;margin:.1em 0 .15em;letter-spacing:-.03em}
+.from{display:inline-block;background:var(--turq);color:var(--ink);font-weight:700;padding:.35rem .9rem;border-radius:999px;transform:rotate(-4deg);margin:0 0 1.8rem}
+.heart-wrap{position:relative;width:min(56vw,230px);display:grid;place-items:center}
+.halo{position:absolute;inset:-14%;border-radius:50%;border:2px solid rgba(255,255,255,.3);animation:halo 2.6s ease-out infinite;pointer-events:none}
+.halo.h2{animation-delay:1.3s}
+@keyframes halo{0%{transform:scale(.7);opacity:0}30%{opacity:.8}100%{transform:scale(1.25);opacity:0}}
+.heart-btn{position:relative;background:none;border:0;padding:0;width:100%;touch-action:manipulation;border-radius:20px;--glow:0}
+.heart-btn svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 0 calc(var(--glow) * 26px) rgba(255,201,60,.7));transition:filter .4s}
+.liquid{transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.wave{animation:wave 2.2s linear infinite}.w2{animation-duration:3.1s;animation-direction:reverse}
+@keyframes wave{to{transform:translateX(-100px)}}
+.heart-btn.pop svg{animation:pop .28s ease}
+.heart-btn.full svg{animation:beat 1.4s ease-in-out infinite}
+@keyframes pop{40%{transform:scale(1.1) rotate(-3deg)}}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.07)}30%{transform:scale(1)}45%{transform:scale(1.04)}}
+.hint{font-weight:600;min-height:1.6em;margin:1.4rem 0 0;max-width:22rem}
+.hint.bump{animation:bump .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes bump{0%{transform:translateY(10px) scale(.9);opacity:0}100%{transform:none;opacity:1}}
+.dots{display:flex;gap:6px;margin-top:.7rem}
+.dots span{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.28);transition:background .3s}
+.dots span.on{background:#fff}
+.cta{margin-top:1.6rem;background:var(--sun);color:var(--ink);border:2px solid var(--ink);border-radius:14px;padding:.9rem 1.6rem;
+  font-family:var(--display);font-weight:700;font-size:.95rem;box-shadow:4px 4px 0 var(--ink);animation:openIn .6s cubic-bezier(.2,1.4,.4,1) both}
+.cta:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+@keyframes openIn{from{transform:scale(.6) translateY(16px);opacity:0}}
+.fly{position:fixed;pointer-events:none;z-index:50;font-size:1.3rem;animation:fly 1.1s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.6) rotate(var(--r));opacity:0}}
+
+/* ---------- Viaje: postal + preguntas ---------- */
+.trip{min-height:100svh;display:flex;flex-direction:column;background:var(--deep);transition:background 1.2s ease}
+.trip.s-done{background:#0A5E6E}
+.scene{position:relative;height:min(48svh,440px);overflow:hidden;border-bottom:3px solid var(--ink)}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.L{opacity:0;transition:opacity 1.2s ease,transform 1.4s cubic-bezier(.2,.8,.2,1)}
+.L.on{opacity:1}
+.rise{transform:translateY(40px)}.rise.on{transform:none}
+.slideL{transform:translateX(-60px)}.slideR{transform:translateX(60px)}.slideL.on,.slideR.on{transform:none}
+#sunG{transform:translateY(120px);transition:transform 1.6s cubic-bezier(.2,.8,.2,1)}
+#sunG.on{transform:translateY(0)}
+.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 5s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(2.5deg)}}
+.swave{animation:swave 6s linear infinite}
+@keyframes swave{to{transform:translateX(-80px)}}
+#plane{opacity:0}
+#plane.on{opacity:1;animation:plane 9s linear infinite}
+@keyframes plane{from{transform:translateX(-260px)}to{transform:translateX(520px)}}
+.stamp{position:absolute;top:.9rem;left:.9rem;z-index:2;font-family:var(--display);font-weight:700;font-size:.78rem;color:var(--ink);background:var(--paper);
+  border:2px solid var(--ink);border-radius:999px;padding:.4rem .8rem;box-shadow:3px 3px 0 var(--ink);transform:rotate(-4deg)}
+.say{position:absolute;right:1rem;bottom:1rem;z-index:2;font-family:var(--display);font-weight:900;font-size:clamp(1.3rem,6vw,2.2rem);color:#fff;
+  text-shadow:0 2px 14px rgba(8,48,74,.55);margin:0;letter-spacing:-.01em}
+.say.bump{animation:bump .6s cubic-bezier(.2,.8,.2,1)}
+
+.panel{flex:1;width:100%;max-width:34rem;margin:0 auto;padding:1.4rem 1.25rem 2.5rem}
+.track{display:flex;gap:6px;margin:0 0 1rem}
+.track i{flex:1;height:6px;border-radius:6px;background:rgba(255,255,255,.2);transition:background .5s}
+.track i.on{background:var(--sun)}
+.card{background:var(--paper);color:var(--ink);border-radius:20px;padding:1.4rem;border:2px solid var(--ink);box-shadow:6px 6px 0 var(--turq)}
+.q-count{font-weight:700;font-size:.9rem;color:var(--sea);margin:0 0 .4rem}
+.q-text{font-family:var(--display);font-weight:700;font-size:1.15rem;margin:0 0 1.1rem;line-height:1.3;text-wrap:balance}
+.opts{display:grid;gap:.7rem}
+.opt{text-align:left;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:14px;padding:.85rem 1.1rem;min-height:48px;font-weight:600;box-shadow:3px 3px 0 var(--ink);transition:background .15s,color .15s}
+.opt:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.opt.right{background:var(--turq);animation:popIn .35s cubic-bezier(.2,1.4,.4,1)}
+.opt.wrong{animation:shake .4s}
+@keyframes popIn{from{transform:scale(.85)}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.feedback{min-height:1.5em;margin:1rem 0 0;font-weight:700;text-align:center}
+.note{color:rgba(255,255,255,.6);font-size:.85rem;text-align:center;margin:1rem 0 0}
+
+/* ---------- Premio: boarding pass ---------- */
+.pass{position:relative;overflow:hidden;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--sun);
+  animation:stampIn .8s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes stampIn{from{transform:scale(1.25) rotate(4deg);opacity:0}to{transform:rotate(-1deg);opacity:1}}
+.pass-top{background:var(--sea);color:#fff;padding:1rem 1.3rem;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.pass-top b{font-family:var(--display);font-size:.85rem}
+.pass-top span{font-size:.85rem;opacity:.85}
+.route{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:1.3rem 1.3rem .6rem;gap:.5rem}
+.route .code{font-family:var(--display);font-weight:900;font-size:clamp(2rem,10vw,2.8rem);line-height:1;margin:0}
+.route .city{font-size:.85rem;color:#4A6170;margin:.2rem 0 0}
+.route .to{text-align:right}
+.route .mid{font-size:1.6rem;color:var(--coral)}
+.big{font-family:var(--display);font-weight:900;font-size:1.35rem;line-height:1.2;margin:.4rem 1.3rem 1rem;text-wrap:balance}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem 1rem;padding:0 1.3rem 1.2rem}
+.fields p{margin:0;font-size:.78rem;color:#4A6170}
+.fields strong{display:block;font-size:1rem;color:var(--ink)}
+.tear{position:relative;border-top:2px dashed var(--ink);margin:0;padding:1rem 1.3rem;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.tear::before,.tear::after{content:"";position:absolute;top:-13px;width:24px;height:24px;border-radius:50%;background:#0A5E6E;border:2px solid var(--ink)}
+.tear::before{left:-13px}.tear::after{right:-13px}
+.bars{height:40px;flex:1;max-width:190px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 7px,transparent 7px 9px,var(--ink) 9px 10px,transparent 10px 13px)}
+.tear .sign{margin:0;font-weight:700;text-align:right}
+.pass::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.6) 50%,transparent 65%);transform:translateX(-120%);animation:shine 4s 1.2s ease-in-out infinite;pointer-events:none}
+@keyframes shine{to{transform:translateX(120%)}}
+.done{text-align:center;margin-top:2rem}
+.done h2{font-family:var(--display);font-weight:700;font-size:1.6rem;margin:0 0 .4rem}
+.done p{margin:0;color:rgba(255,255,255,.8)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="locked">
+
+<div class="intro" id="intro">
+  <div class="sky-night"></div>
+  <div class="stars" id="stars"></div>
+  <div class="sky-dawn"></div>
+  <div class="isun"></div>
+  <div class="intro-inner">
+    <p class="pre">para</p>
+    <h1 id="introName">Ariel</h1>
+    <p class="from" id="introFrom">de Claudia</p>
+    <div class="heart-wrap">
+      <span class="halo" aria-hidden="true"></span><span class="halo h2" aria-hidden="true"></span>
+      <button class="heart-btn" id="heart" aria-label="Tocá el corazón para llenarlo">
+        <svg viewBox="0 0 100 92" aria-hidden="true">
+          <defs>
+            <clipPath id="hc"><path d="M50 88C20 66 4 48 4 28 4 13 15 4 28 4c10 0 17 6 22 14C55 10 62 4 72 4c13 0 24 9 24 24 0 20-16 38-46 60Z"/></clipPath>
+            <linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC93C"/><stop offset="1" stop-color="#FF6B4A"/></linearGradient>
+          </defs>
+          <path d="M50 88C20 66 4 48 4 28 4 13 15 4 28 4c10 0 17 6 22 14C55 10 62 4 72 4c13 0 24 9 24 24 0 20-16 38-46 60Z" fill="rgba(255,255,255,.08)"/>
+          <g clip-path="url(#hc)">
+            <g class="liquid" id="heartFill" style="transform:translateY(92px)">
+              <path class="wave" d="M0 6Q12.5 0 25 6T50 6T75 6T100 6T125 6T150 6T175 6T200 6V14H0Z" fill="url(#hg)"/>
+              <path class="wave w2" d="M0 7Q12.5 1 25 7T50 7T75 7T100 7T125 7T150 7T175 7T200 7V14H0Z" fill="#FFC93C" opacity=".5"/>
+              <rect x="0" y="13" width="100" height="100" fill="url(#hg)"/>
+            </g>
+          </g>
+          <ellipse cx="30" cy="22" rx="11" ry="7" fill="#fff" opacity=".28" transform="rotate(-25 30 22)"/>
+          <path d="M50 88C20 66 4 48 4 28 4 13 15 4 28 4c10 0 17 6 22 14C55 10 62 4 72 4c13 0 24 9 24 24 0 20-16 38-46 60Z" fill="none" stroke="#fff" stroke-width="3"/>
+        </svg>
+      </button>
+    </div>
+    <p class="hint" id="hint" aria-live="polite">Tocá el corazón hasta llenarlo</p>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <button class="cta" id="goBtn" hidden>Arrancamos</button>
+  </div>
+</div>
+
+<main class="trip" id="trip" hidden>
+  <div class="scene" aria-label="Postal de playa que se completa con cada respuesta">
+    <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="skyGrey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B6B78"/><stop offset="1" stop-color="#A7B1B8"/></linearGradient>
+        <linearGradient id="skyWarm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1BA3B8"/><stop offset=".6" stop-color="#7FD6D0"/><stop offset="1" stop-color="#FFE3A3"/></linearGradient>
+        <linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1BA3B8"/><stop offset="1" stop-color="#2EC4B6"/></linearGradient>
+        <radialGradient id="sunGlow"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".45" stop-color="#FFC93C"/><stop offset="1" stop-color="#FFC93C" stop-opacity="0"/></radialGradient>
+        <g id="palm">
+          <path d="M0 0C-3-30 2-70 10-104" stroke="#6B4A2B" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <path d="M0 0C-3-30 2-70 10-104" stroke="#8A6239" stroke-width="2.5" fill="none" stroke-dasharray="3 6"/>
+          <g fill="#1F8A4C">
+            <path d="M10-104C-10-118-34-112-48-96C-30-104-14-104 10-102Z"/>
+            <path d="M10-104C28-122 54-118 66-100C48-108 30-106 10-102Z"/>
+            <path d="M10-104C0-130 18-146 34-146C22-134 16-120 12-102Z" fill="#26A35A"/>
+            <path d="M10-104C-12-112-28-134-24-148C-14-132-2-118 10-104Z" fill="#26A35A"/>
+            <path d="M10-104C30-106 50-90 50-72C40-88 26-98 10-102Z"/>
+            <path d="M10-104C-8-100-24-82-22-66C-14-82-2-94 10-102Z"/>
+          </g>
+          <circle cx="8" cy="-100" r="4" fill="#5B3A1E"/><circle cx="14" cy="-98" r="4" fill="#6B4A2B"/>
+        </g>
+      </defs>
+
+      <rect width="400" height="300" fill="url(#skyGrey)"/>
+      <rect class="L" data-at="1" width="400" height="300" fill="url(#skyWarm)"/>
+      <g class="L" data-at="0">
+        <ellipse cx="90" cy="60" rx="46" ry="12" fill="#8C98A2"/><ellipse cx="120" cy="52" rx="30" ry="12" fill="#97A3AC"/>
+        <ellipse cx="300" cy="80" rx="54" ry="13" fill="#8C98A2"/><ellipse cx="330" cy="72" rx="28" ry="11" fill="#97A3AC"/>
+      </g>
+      <g id="sunG" data-at="1" class="L"><circle cx="300" cy="96" r="70" fill="url(#sunGlow)"/><circle cx="300" cy="96" r="26" fill="#FFD45C"/></g>
+
+      <g class="L rise" data-at="2">
+        <path d="M-10 210C20 196 40 188 70 190C96 192 110 202 140 206L150 214H-10Z" fill="#0F5E5A"/>
+        <path d="M188 214C200 170 214 120 240 104C262 92 282 112 290 150C296 180 300 200 312 214Z" fill="#0F6B63"/>
+        <path d="M240 104C262 92 282 112 290 150C278 128 262 112 244 112Z" fill="#1A8A7E" opacity=".7"/>
+        <path d="M150 214C160 196 176 184 196 186L204 214Z" fill="#0F5E5A"/>
+        <path d="M196 186L246 104" stroke="#102A3A" stroke-width="1" opacity=".6"/>
+        <rect x="216" y="140" width="7" height="6" rx="1.5" fill="#FF6B4A"/>
+      </g>
+      <g class="L rise" data-at="3">
+        <path d="M108 206C114 186 120 176 126 172C132 176 138 186 144 206Z" fill="#0C4F4B"/>
+        <g transform="translate(126 160)" fill="#F4F1EA"><rect x="-1.6" y="0" width="3.2" height="14"/><rect x="-8" y="3" width="16" height="2.6" rx="1"/><circle cx="0" cy="-1.5" r="2"/></g>
+      </g>
+
+      <rect y="206" width="400" height="60" fill="#7E8C96"/>
+      <rect class="L" data-at="2" y="206" width="400" height="60" fill="url(#seaG)"/>
+      <g class="L" data-at="2" opacity=".55"><path class="swave" d="M0 222Q10 218 20 222T40 222T60 222T80 222T100 222T120 222T140 222T160 222T180 222T200 222T220 222T240 222T260 222T280 222T300 222T320 222T340 222T360 222T380 222T400 222T420 222T440 222T460 222T480 222" stroke="#fff" stroke-width="2" fill="none"/></g>
+
+      <path d="M0 252C80 240 160 246 240 250C310 254 360 246 400 242V300H0Z" fill="#B9AC97"/>
+      <path class="L" data-at="1" d="M0 252C80 240 160 246 240 250C310 254 360 246 400 242V300H0Z" fill="#F4E3C1"/>
+      <path class="L" data-at="2" d="M0 252C80 240 160 246 240 250C310 254 360 246 400 242" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>
+
+      <g class="L slideL" data-at="3"><g class="sway"><use href="#palm" transform="translate(40 274) scale(1.15)"/></g></g>
+      <g class="L slideR" data-at="3"><g class="sway" style="animation-delay:-2s"><use href="#palm" transform="translate(372 270) scale(-1 1)"/></g></g>
+
+      <g class="L rise" data-at="4">
+        <path d="M140 278L150 214" stroke="#102A3A" stroke-width="2.5"/>
+        <path d="M110 218C120 196 182 196 190 214Z" fill="#FF6B4A"/>
+        <path d="M130 212C136 200 150 198 150 214Z" fill="#FFC93C"/><path d="M150 214C152 198 170 200 172 212Z" fill="#FFC93C"/>
+        <path d="M160 280L178 256H214L204 280" fill="none" stroke="#102A3A" stroke-width="2.5"/>
+        <path d="M178 256L170 236" stroke="#102A3A" stroke-width="2.5"/>
+        <path d="M173 240L206 252L214 256H178Z" fill="#1BA3B8"/>
+        <g transform="translate(228 258)"><path d="M-7 -14H7L5 4H-5Z" fill="#E9F6D9" stroke="#102A3A" stroke-width="1.5"/><circle cx="2" cy="-12" r="3" fill="#7BC043"/><path d="M-2 -14L5 -24" stroke="#FF6B4A" stroke-width="1.6"/></g>
+      </g>
+
+      <g id="plane" data-at="5">
+        <g transform="translate(0 40)">
+          <path d="M-120 2H-8" stroke="#102A3A" stroke-width="1"/>
+          <rect x="-200" y="-10" width="86" height="22" rx="3" fill="#FFC93C" stroke="#102A3A" stroke-width="1.5"/>
+          <text x="-157" y="5" text-anchor="middle" font-family="Unbounded,Arial Black,sans-serif" font-size="9" font-weight="700" fill="#102A3A">PARTIU BRASIL</text>
+          <path d="M-8 -2H22C28 -2 30 2 22 4H-8Z" fill="#fff" stroke="#102A3A" stroke-width="1.2"/>
+          <path d="M4 -2L-4 -12H2L12 -2Z M4 4L-4 12H2L12 4Z" fill="#FF6B4A"/>
+          <path d="M-8 -2L-12 -9H-6L-2 -2Z" fill="#FF6B4A"/>
+        </g>
+      </g>
+    </svg>
+    <span class="stamp" id="stamp">Descubrí tu regalo</span>
+    <p class="say" id="say" aria-live="polite"></p>
+  </div>
+
+  <div class="panel">
+    <div class="track" id="track" aria-hidden="true"></div>
+    <div class="card" id="quiz">
+      <p class="q-count" id="qCount"></p>
+      <h2 class="q-text" id="qText"></h2>
+      <div class="opts" id="qOpts"></div>
+      <p class="feedback" id="qFeedback" aria-live="polite"></p>
+    </div>
+
+    <section id="prize" hidden aria-labelledby="hPrize">
+      <div class="pass">
+        <div class="pass-top"><b>Boarding pass</b><span>Pagado por Claudia</span></div>
+        <div class="route">
+          <div><p class="code">BUE</p><p class="city">Buenos Aires</p></div>
+          <div class="mid" aria-hidden="true">✈</div>
+          <div class="to"><p class="code">BRA</p><p class="city">Brasil</p></div>
+        </div>
+        <p class="big" id="hPrize">Vacaciones pagas en Brasil</p>
+        <div class="fields">
+          <p>Pasajero<strong id="pName">Ariel</strong></p>
+          <p>Acompañante<strong>Claudia</strong></p>
+          <p>Clase<strong>Relax total</strong></p>
+          <p>Equipaje<strong>Malla y ojotas</strong></p>
+        </div>
+        <div class="tear"><div class="bars" aria-hidden="true"></div><p class="sign">Disfrutalo.<br>Claudia</p></div>
+      </div>
+      <div class="done">
+        <h2>Ahora sí: a Brasil</h2>
+        <p>Andá preparando la malla.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+{
+/* ======== TODO LO QUE SE EDITA ESTÁ ACÁ ======== */
+const CONFIG = {
+  toques: 12,
+  frases: [
+    "Dale, seguí", "Un poquito más", "Va tomando color", "Se siente el calorcito",
+    "Vas bien", "Mitad de camino", "Ni se te ocurra frenar", "Ya huele a protector solar",
+    "Falta menos", "Casi casi", "Uno más…", "Listo. Ahora, unas preguntas"
+  ],
+  // "correcta" es el índice de la opción correcta (0 = primera)
+  preguntas: [
+    { q: "¿Dónde nos conocimos?", opciones: ["El Tigre", "Mi club", "Lomas"], correcta: 1 },
+    { q: "¿Cuál es la comida preferida de Claudia?", opciones: ["Fajitas", "Asado con fritas", "Bife con papas fritas y huevo frito"], correcta: 2 },
+    { q: "¿Qué es lo primero que hace Claudia al llegar a la playa?", opciones: ["Se pone bronceador", "Se pide una caipi de maracuyá", "Se tira al mar"], correcta: 1 },
+    { q: "¿Qué música no puede faltar en un viaje?", opciones: ["Sandro", "Leo Mattioli", "El Polaco"], correcta: 0 }
+  ],
+  // Lo que aparece en la postal con cada respuesta correcta
+  postal: ["Bom dia", "Que calor", "Tudo bem?", "Partiu Brasil"],
+  sellos: ["Descubrí tu regalo", "Destino: ¿al norte?", "Destino: hay mar", "Destino: hay palmeras", "Destino: casi lo adivinás", "Destino: Brasil"]
+};
+/* ================================================ */
+
+const $ = id => document.getElementById(id);
+const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+for (let i = 0; i < 60; i++) {
+  const s = el('i');
+  s.style.left = Math.random() * 100 + '%'; s.style.top = Math.random() * 75 + '%';
+  s.style.opacity = (.3 + Math.random() * .7).toFixed(2);
+  $('stars').appendChild(s);
+}
+for (let i = 0; i < CONFIG.toques; i++) $('dots').appendChild(el('span'));
+
+function burst(x, y, n, spread, glyphs) {
+  if (reduce) return;
+  const g = glyphs || ['♥', '✦', '☀'];
+  for (let i = 0; i < n; i++) {
+    const h = el('span', 'fly', g[i % g.length]);
+    h.style.left = x + 'px'; h.style.top = y + 'px';
+    h.style.color = ['#FFC93C', '#2EC4B6', '#FFFFFF', '#FF6B4A'][i % 4];
+    h.style.setProperty('--dx', ((Math.random() - .5) * spread) + 'px');
+    h.style.setProperty('--dy', (-60 - Math.random() * spread) + 'px');
+    h.style.setProperty('--r', ((Math.random() - .5) * 90) + 'deg');
+    h.style.fontSize = (1 + Math.random() * .8) + 'rem';
+    document.body.appendChild(h);
+    h.addEventListener('animationend', () => h.remove());
+  }
+}
+
+/* ---- Corazón ---- */
+let taps = 0;
+const heart = $('heart');
+heart.addEventListener('click', () => {
+  if (taps >= CONFIG.toques) return;
+  taps++;
+  const p = taps / CONFIG.toques;
+  $('intro').style.setProperty('--p', p);
+  $('heartFill').style.transform = 'translateY(' + (92 * (1 - p)) + 'px)';
+  heart.style.setProperty('--glow', p);
+  const hint = $('hint'); hint.textContent = CONFIG.frases[(taps - 1) % CONFIG.frases.length];
+  hint.classList.remove('bump'); void hint.offsetWidth; hint.classList.add('bump');
+  $('dots').children[taps - 1].classList.add('on');
+  heart.classList.remove('pop'); void heart.offsetWidth; heart.classList.add('pop');
+  const r = heart.getBoundingClientRect();
+  burst(r.left + r.width / 2, r.top + r.height / 2.4, 4, 140);
+  try { navigator.vibrate && navigator.vibrate(12); } catch (_) {}
+  if (taps === CONFIG.toques) {
+    heart.classList.add('full');
+    heart.setAttribute('aria-label', 'Corazón lleno');
+    burst(r.left + r.width / 2, r.top + r.height / 2.4, 22, 320);
+    $('goBtn').hidden = false;
+    setTimeout(() => $('goBtn').focus({ preventScroll: true }), 300);
+  }
+});
+
+$('goBtn').addEventListener('click', () => {
+  $('intro').classList.add('leaving');
+  $('trip').hidden = false;
+  document.body.classList.remove('locked');
+  window.scrollTo(0, 0);
+  setTimeout(() => { $('intro').hidden = true; }, reduce ? 0 : 700);
+  setStage(0);
+});
+
+/* ---- Postal que se va "brasileñizando" ---- */
+const layers = [...document.querySelectorAll('[data-at]')];
+function setStage(n) {
+  layers.forEach(l => {
+    const at = +l.dataset.at;
+    l.classList.toggle('on', at === 0 ? n < 2 : n >= at);
+  });
+  $('stamp').textContent = CONFIG.sellos[Math.min(n, CONFIG.sellos.length - 1)];
+  [...$('track').children].forEach((t, i) => t.classList.toggle('on', i < qi));
+}
+// reparte las respuestas correctas entre las 5 etapas de la postal
+const stageFor = k => Math.round(k / CONFIG.preguntas.length * 5);
+
+for (let i = 0; i < CONFIG.preguntas.length; i++) $('track').appendChild(el('i'));
+
+let qi = 0, busy = false;
+function showQ() {
+  const q = CONFIG.preguntas[qi];
+  $('qCount').textContent = 'Pregunta ' + (qi + 1) + ' de ' + CONFIG.preguntas.length;
+  $('qText').textContent = q.q;
+  $('qFeedback').textContent = '';
+  $('qOpts').innerHTML = '';
+  q.opciones.forEach((o, i) => {
+    const b = el('button', 'opt', o);
+    b.addEventListener('click', () => answer(b, i));
+    $('qOpts').appendChild(b);
+  });
+}
+function answer(b, i) {
+  if (busy) return;
+  if (i === CONFIG.preguntas[qi].correcta) {
+    busy = true; b.classList.add('right');
+    const rb = b.getBoundingClientRect(); burst(rb.left + rb.width / 2, rb.top + rb.height / 2, 10, 200, ['☀', '✦', '♥']);
+    $('qFeedback').textContent = 'Bien ahí';
+    qi++;
+    const say = $('say'); say.textContent = CONFIG.postal[(qi - 1) % CONFIG.postal.length];
+    say.classList.remove('bump'); void say.offsetWidth; say.classList.add('bump');
+    setStage(stageFor(qi));
+    if (!reduce) $('trip').querySelector('.scene').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => { busy = false; qi < CONFIG.preguntas.length ? showQ() : unlock(); }, 1100);
+  } else {
+    b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong');
+    $('qFeedback').textContent = 'Nop. Probá de nuevo';
+  }
+}
+function unlock() {
+  $('quiz').hidden = true;
+  $('trip').classList.add('s-done');
+  $('prize').hidden = false;
+  setTimeout(() => {
+    $('prize').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    burst(innerWidth / 2, innerHeight / 2, 28, 340, ['☀', '✦', '♥', '✈']);
+  }, 400);
+}
+showQ();
+}
+</script>
+</body>
+</html>
